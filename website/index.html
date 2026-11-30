@@ -59,6 +59,8 @@
   figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--rule); }
   figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; }
   .hero { margin: 8px 0 0; }
+  figure.bar { display: flex; justify-content: center; padding: 56px 16px; border: 1px solid var(--rule); border-radius: 10px; background: #141416; }
+  figure.bar img { width: min(520px, 100%); border: 0; border-radius: 0; }
 
   section { padding: 72px 0 0; }
   h2 { font-size: 24px; letter-spacing: -0.01em; margin: 0 0 12px; font-weight: 650; }
@@ -110,7 +112,7 @@
     </div>
 
     <figure class="hero">
-      <img src="img/arrange.png" width="1500" height="880" alt="Fractile's setup screen: three displays in their real arrangement, each with its workspaces and the apps open in them">
+      <img src="img/arrange.png" width="1500" height="1300" alt="Fractile's setup screen: three displays in their real arrangement, each with its workspaces and the apps open in them">
       <figcaption>On first launch, Fractile shows your screens as they're arranged and suggests where each open app goes. Nothing moves until you press Arrange &amp; start.</figcaption>
     </figure>
 
@@ -140,9 +142,9 @@
 
     <section>
       <h2>Always know where you are</h2>
-      <p>When you switch, a small bar shows each workspace on that screen and the apps in it. Put it at the top, bottom, left or right edge so it stays clear of your Dock.</p>
-      <figure>
-        <img src="img/hud.png" width="1360" height="820" loading="lazy" alt="The workspace bar: workspaces 3 to 10 with their app icons, workspace 7 highlighted, above a row of layout previews">
+      <p>When you switch, a bar appears with that screen's workspaces and the apps in each, and the one you're on highlighted. It fades out on its own, or can stay on screen. Put it at the top, bottom, left or right edge so it stays clear of your Dock.</p>
+      <figure class="bar">
+        <img src="img/hud.png" width="592" height="92" loading="lazy" alt="The workspace bar: workspace 1 highlighted with Terminal, Safari and Notes, then workspace 2 with Messages and Mail, 3 with Finder and Music, and 5 with Calendar">
       </figure>
     </section>
 

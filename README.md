@@ -149,10 +149,10 @@ each. Drag a workspace to another monitor, or an app or single window to another
 
 ![Settings › Screens: three displays with their workspaces and the apps in each, plus floating apps](.github/readme/screens.png)
 
-**Workspace HUD.** Every workspace on each display and the apps in it, as numbers and icons or as
-their layouts.
+**Workspace HUD.** When you switch, a bar shows that screen's workspaces and the apps in each,
+with the one you're on highlighted.
 
-![The Workspace HUD: a capsule of workspaces with their app icons above a row of layout previews](.github/readme/hud.png)
+<p align="center"><img src=".github/readme/hud.png" width="520" alt="The Workspace HUD: workspace 1 highlighted with Terminal, Safari and Notes, then workspaces 2, 3 and 5 with their apps"></p>
 
 **Layout.** Dwindle or Columns, window gaps, and a single-window width for wide displays, over a
 live preview.
