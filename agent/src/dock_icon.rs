@@ -221,7 +221,7 @@ pub(crate) fn still() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use fractile::app::UiLaunchAtLogin;
+    use fractile::app::{UiLaunchAtLogin, UiUpdateStatus};
 
     fn snapshot(focused: WorkspaceId) -> UiAgentSnapshot {
         UiAgentSnapshot {
@@ -232,6 +232,7 @@ mod tests {
             active_workspaces: vec![focused],
             focused_workspace: Some(focused),
             windows: Vec::new(),
+            update: UiUpdateStatus::SourceBuild,
             last_error: None,
         }
     }

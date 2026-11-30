@@ -1,8 +1,9 @@
 #!/bin/sh
-# package-dmg.sh: builds the signed Fractile.app (scripts/build-app.sh), puts it in a
-# drag-to-Applications disk image dist/Fractile-<version>.dmg, signs the image with the same
-# Developer ID, and has Apple notarize and staple it, so it opens on any Mac with no
-# Gatekeeper warning.
+# package-dmg.sh: builds the signed Fractile.app as a release build (scripts/build-app.sh with
+# FRACTILE_RELEASE_VERSION, so it updates itself), puts it in a drag-to-Applications disk image
+# dist/Fractile-<version>.dmg, signs the image with the same Developer ID, and has Apple notarize
+# and staple both, so it opens on any Mac with no Gatekeeper warning. It also zips the stapled
+# app as dist/Fractile-<version>.zip, the file scripts/publish-update.sh offers to the updater.
 #
 # Notarization uses the notarytool keychain profile FRACTILE_NOTARY_PROFILE (default
 # "fractile"). Make it once with:
@@ -19,7 +20,7 @@ dist="$root/dist"
 dmg="$dist/Fractile-$version.dmg"
 stage="$dist/dmg-stage"
 
-bundle=$("$root/scripts/build-app.sh" | tail -n 1)
+bundle=$(FRACTILE_RELEASE_VERSION="$version" "$root/scripts/build-app.sh" | tail -n 1)
 [ -d "$bundle/Contents" ] || { echo "build-app.sh did not make an app bundle." >&2; exit 1; }
 identity=$(/usr/bin/codesign --display --verbose=2 "$bundle" 2>&1 \
   | sed -n 's/^Authority=\(Developer ID Application:.*\)$/\1/p' | head -1)
@@ -44,6 +45,9 @@ if $have_profile; then
   /usr/bin/xcrun notarytool submit "$zip" --keychain-profile "$profile" --wait
   /usr/bin/xcrun stapler staple "$bundle"
   rm -f "$zip"
+  # The updater's copy: the stapled app alone.
+  rm -f "$dist/Fractile-$version.zip"
+  /usr/bin/ditto -c -k --keepParent "$bundle" "$dist/Fractile-$version.zip"
 fi
 
 rm -rf "$stage" "$dmg"

@@ -36,6 +36,7 @@ hud = true                            # optional (default: true); non-activating
 hud_style = "icons"                   # optional (default: "icons"); or "layouts"
 hud_position = "bottom"               # optional (default: "bottom"); or "top", "left", "right"
 hud_stay = false                      # optional (default: false); keep the HUD on screen, windows tile clear of it
+update_channel = "stable"             # optional (default: stable); only stable releases are published
 show_in_dock = true                   # optional (default: true); keep the live Dock icon, not only while Settings is open
 layout = "dwindle"                    # optional (default: "dwindle"); or "columns"
 mouse_follows_focus = "off"           # optional (default: "off"); or "display", "window"

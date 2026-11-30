@@ -1,6 +1,9 @@
 #!/bin/sh
 # Builds target/Fractile.app and signs it with a Developer ID identity
 # (FRACTILE_CODESIGN_IDENTITY, or the first one in the keychain).
+# FRACTILE_RELEASE_VERSION (set by scripts/package-dmg.sh) stamps a release build: only such a
+# build checks for and installs updates (src/updater.rs). Every other build is a source build
+# that never checks.
 set -eu
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -40,6 +43,15 @@ case "$identity" in
     ;;
 esac
 
+release_version=${FRACTILE_RELEASE_VERSION:-}
+case "$release_version" in
+  '') unset FRACTILE_RELEASE_BUILD FRACTILE_RELEASE_CHANNEL FRACTILE_RELEASE_VERSION ;;
+  .*|*[!A-Za-z0-9.+_-]*)
+    echo "FRACTILE_RELEASE_VERSION must be a version name, not '$release_version'." >&2
+    exit 1
+    ;;
+  *) export FRACTILE_RELEASE_BUILD=1 FRACTILE_RELEASE_CHANNEL=stable FRACTILE_RELEASE_VERSION="$release_version" ;;
+esac
 CARGO_TARGET_DIR="$root/target" \
   "$cargo_bin" build --manifest-path "$root/Cargo.toml" --release --locked --workspace --bins
 # A global MACOSX_DEPLOYMENT_TARGET also applies to host-side proc-macro

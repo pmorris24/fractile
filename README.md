@@ -50,7 +50,8 @@ SIP change. Read [Security and privacy](docs/security-and-privacy.md),
 
 Download the notarized [Fractile.dmg](https://github.com/pmorris24/fractile/releases/latest/download/Fractile.dmg)
 (macOS 14 or later, Apple silicon), open it and drag Fractile into Applications. First disable
-every other window manager.
+every other window manager. The downloaded app checks for updates hourly and installs them when you
+choose Install & restart, after restoring every window.
 
 ## Install From Source
 

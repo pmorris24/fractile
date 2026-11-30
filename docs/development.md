@@ -128,7 +128,8 @@ git diff --check
 
 ## Release Build
 
-`scripts/package-dmg.sh` builds the signed app and wraps it in `dist/Fractile-<version>.dmg`, a
+`scripts/package-dmg.sh` builds the signed app as a release build (stamped with the version, so it
+updates itself; `scripts/dev` builds never do) and wraps it in `dist/Fractile-<version>.dmg`, a
 disk image with Fractile.app and an Applications shortcut to drag it onto. The script signs the
 image with the same Developer ID, then has Apple notarize and staple both the app and the image,
 so the download opens on any Mac with no Gatekeeper warning. Raise `CFBundleShortVersionString`
@@ -145,13 +146,18 @@ xcrun notarytool store-credentials fractile \
 Without it the image is built and signed but not notarized. Set `FRACTILE_NOTARY_PROFILE` to use
 another profile name.
 
-To publish a release, upload the image to a GitHub release as `Fractile.dmg` (the website and
-README link to `releases/latest/download/Fractile.dmg`):
+To publish a release:
 
 ```sh
+scripts/package-dmg.sh                                   # dist/Fractile-<version>.dmg and .zip
 cp dist/Fractile-<version>.dmg dist/Fractile.dmg
 gh release create v<version> dist/Fractile.dmg --target main
+scripts/publish-update.sh dist/Fractile-<version>.zip    # offer it to the in-app updater
 ```
 
-Then raise the
-version shown in `website/index.html` and run `scripts/publish-site.sh`.
+The website and README link to `releases/latest/download/Fractile.dmg`, so new downloads get the
+release at once. `scripts/publish-update.sh` checks the zip (exactly the stapled `Fractile.app` of
+this version), writes the stable manifest and zip under `release/` on the `gh-pages` branch and
+republishes the site, which shows the new version. Running copies find it within the hour, download
+it, and offer Install & restart. `scripts/publish-site.sh` alone republishes the site and keeps the
+published `release/`.

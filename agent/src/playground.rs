@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 
 use fractile::{
     WorkspaceId,
-    app::{UiAgentSnapshot, UiLaunchAtLogin},
+    app::{UiAgentSnapshot, UiLaunchAtLogin, UiUpdateStatus},
 };
 use rune::{App, Playground};
 
@@ -107,6 +107,7 @@ pub(crate) fn reset_fixture(ui: &mut Ui, pane: Pane) {
         automatic: true,
         hud: true,
         launch_at_login: UiLaunchAtLogin::On,
+        update: UiUpdateStatus::Idle,
         active_workspaces: vec![
             WorkspaceId::THREE,
             WorkspaceId::named('M').unwrap_or(WorkspaceId::SIX),

@@ -24,7 +24,13 @@ command and presses it. It does not require disabling System Integrity Protectio
 
 ## Data Handling
 
-Fractile has no telemetry or analytics and makes no network requests.
+Fractile has no telemetry or analytics. Its only network requests are update checks, and only in a
+release build (the downloaded app; builds from source never check): ten seconds after launch and
+then hourly, it fetches the update manifest from `https://pmorris24.github.io/fractile/release/`,
+and downloads an update's zip from the same place. The requests carry only
+`User-Agent: fractile/<channel>/<version>`. An update installs only if its size and SHA-256 match
+the manifest and it is a notarized `app.fractile` signed by the same Developer ID team, and only
+after every parked window is restored.
 Other runtime data stays on the Mac unless the user shares CLI output or files.
 
 The optional `Launch at Login` menu action registers or unregisters the signed main app through

@@ -7,7 +7,7 @@ pub mod shortcuts;
 pub(crate) mod workspaces;
 
 use fractile::{
-    app::UiLaunchAtLogin,
+    app::{UiLaunchAtLogin, UiUpdateStatus},
     config::{LabFeature, LabsConfig},
 };
 use rune::{El, Icon};
@@ -204,6 +204,14 @@ pub(crate) const SCENES: &[Scene] = &[
     ("hud-customize-top", |ui| {
         reset_fixture(ui, Pane::General);
         general::fixture_hud_sheet(ui, fractile::config::HudPosition::Top);
+    }),
+    ("general-update-ready", |ui| {
+        reset_fixture(ui, Pane::General);
+        if let Some(agent) = &mut ui.agent {
+            agent.update = UiUpdateStatus::Ready {
+                version: "0.3.3".into(),
+            };
+        }
     }),
     ("layout", |ui| reset_fixture(ui, Pane::Layout)),
     // Gaps, uneven edges for a custom bar, and a width cap that brings in the ultrawide.
