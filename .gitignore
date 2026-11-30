@@ -1,0 +1,14 @@
+.DS_Store
+.build/
+DerivedData/
+*.xcuserstate
+target/
+/dist/
+/website/dist/
+/website/node_modules/
+/website/*.tsbuildinfo
+.wrangler/
+*.p12
+*.provisionprofile
+/scratchpad/
+/captures

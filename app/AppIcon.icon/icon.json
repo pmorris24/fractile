@@ -1,0 +1,75 @@
+{
+  "color-space-for-untagged-svg-colors": "display-p3",
+  "fill": {
+    "linear-gradient": [
+      "display-p3:0.14902,0.14902,0.17255,1.00000",
+      "display-p3:0.04706,0.04706,0.05882,1.00000"
+    ]
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "fill": {
+            "solid": "display-p3:1.00000,1.00000,1.00000,1.00000"
+          },
+          "glass": true,
+          "image-name": "mark.svg",
+          "name": "F",
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "fill": {
+            "solid": "display-p3:1.00000,0.35294,0.16471,1.00000"
+          },
+          "glass": true,
+          "image-name": "focus.svg",
+          "name": "Focused window",
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "fill": {
+            "solid": "display-p3:1.00000,1.00000,1.00000,0.08000"
+          },
+          "glass": false,
+          "image-name": "windows.svg",
+          "name": "Windows",
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "name": "Fractile",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.2
+      }
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}
