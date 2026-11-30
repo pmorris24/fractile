@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "app": "fractile",
+  "artifact": "desktop",
+  "channel": "stable",
+  "sequence": 1,
+  "published_at": "2026-11-30T17:31:10Z",
+  "release": {
+    "version": "0.1.1",
+    "notes_url": "https://github.com/pmorris24/fractile/releases/tag/v0.1.1",
+    "rollout_percent": 100,
+    "targets": {
+      "macos-arm64": {
+        "url": "../files/c820a3edbe2c68f24839718941801a04af7296f316f9bf801022a91a0d9ecf09/Fractile.zip",
+        "size": 17144051,
+        "sha256": "c820a3edbe2c68f24839718941801a04af7296f316f9bf801022a91a0d9ecf09"
+      }
+    },
+    "distributions": [
+      {
+        "kind": "direct"
+      }
+    ],
+    "revoked_versions": []
+  }
+}
