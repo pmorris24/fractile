@@ -8,8 +8,10 @@ This file is the current engineering contract. README and `docs/` describe curre
 - Agents merge their own Fractile PRs and redeploy (build and install) without asking.
 - CI's macOS checks run only on dispatch and tags, so run `scripts/check` locally before merging
   and say so in the PR.
-- Fractile installs only from source: `scripts/install-app.sh` builds the signed bundle and
-  installs it to `/Applications`; `scripts/dev --once` does the same once.
+- Releases are notarized downloads (`scripts/package-dmg.sh`, `scripts/publish-update.sh`;
+  docs/development.md › Release Build). From source, `scripts/install-app.sh` builds the signed
+  bundle and installs it to `/Applications`; `scripts/dev --once` does the same once. Source
+  builds never update themselves.
 - Dev loop: `scripts/dev` rebuilds and reinstalls on every save; restart restores every window and
   resumes tiling.
 - Release notes are one file per version in `changelog/<version>.md` (frontmatter `date` and
@@ -118,7 +120,10 @@ This file is the current engineering contract. README and `docs/` describe curre
 - Window titles and `AXDocument` paths may be stored locally in mode-`0600` `window-memory.json`
   solely for matching multi-window apps across restarts, and must never enter logs, `fractile
   doctor`, debug output, HUD output, fixtures, serialized snapshots, or control responses.
-- No telemetry, network access, or update checks without explicit product and security review.
+- No telemetry. The only network access is the in-app updater (approved 2026-11-30): release
+  builds only, against `https://pmorris24.github.io/fractile/release/`, as documented in
+  docs/security-and-privacy.md. Any other network access needs explicit product and security
+  review.
 - Keep `control.sock` and `control.lock` at mode `0600`, bound under the user's Application Support
   directory, with bounded requests and single-agent locking.
 - Treat `_AXUIElementGetWindow` as private, optional, dynamically resolved compatibility risk. Do not
