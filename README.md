@@ -1,122 +1,87 @@
-# Fractile
+<p align="center">
+  <img src=".github/readme/icon.png" width="112" alt="Fractile">
+</p>
 
-Fractile is an experimental macOS tiling window manager built around stable logical windows. A
-native window, including a selected Ghostty native tab, can change physical Accessibility identity
-without creating a new tile. Fractile keeps the logical slot and replaces its physical binding when
-the evidence is unambiguous.
+<h1 align="center">Fractile</h1>
 
-[Website](https://pmorris24.github.io/fractile/) · [Download](https://github.com/pmorris24/fractile/releases/latest/download/Fractile.dmg)
+<p align="center">Tiling windows for macOS that remember where everything goes.</p>
+
+<p align="center">
+  <a href="https://github.com/pmorris24/fractile/releases/latest/download/Fractile.dmg"><img src="https://img.shields.io/github/v/release/pmorris24/fractile?style=flat-square&label=Download&color=ff6a3d" alt="Download"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-1d1d1f?style=flat-square&logo=apple" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/Apple%20silicon-arm64-ff6a3d?style=flat-square" alt="Apple silicon">
+  <img src="https://img.shields.io/badge/Engine-Rust-ff6a3d?style=flat-square&logo=rust" alt="Rust">
+  <img src="https://img.shields.io/badge/Notarized-Apple-ff6a3d?style=flat-square" alt="Notarized by Apple">
+</p>
+
+<p align="center">
+  <a href="https://pmorris24.github.io/fractile/">Website</a> ·
+  <a href="https://github.com/pmorris24/fractile/releases/latest/download/Fractile.dmg">Download</a> ·
+  <a href="docs/configuration.md">Docs</a>
+</p>
+
+Fractile tiles your Mac's windows into workspaces across every screen. Switch with a key, move
+windows by dragging, and find everything where you left it, even after a restart, a reboot, or
+unplugging your monitors.
+
+![Fractile's setup: every connected screen in its real arrangement, with the workspaces on each and the apps open in them](.github/readme/arrange.png)
+
+## Features
+
+- **Automatic tiling.** New windows split the screen on their own, in Dwindle or Columns layouts.
+  Drag to reorder or nest, resize with the mouse or keyboard, and balance with one key.
+- **Workspaces on every screen.** Ten numbered workspaces plus named ones from A to Z, spread
+  across your displays. Switch with `Option+1` through `Option+0`, or a three-finger swipe.
+- **Remembers everything.** Layouts, workspaces and each app's window placements survive
+  restarts, reboots and unplugging displays; an unplugged monitor's workspaces wait for it.
+- **Drag-and-drop setup.** Settings shows your real screen arrangement. Drag workspaces between
+  monitors, and drag apps, or single windows, between workspaces.
+- **Workspace HUD.** A capsule shows every workspace and its apps as you switch, at the top,
+  bottom, left or right edge, so it clears your Dock.
+- **Live Dock icon.** The icon's windows trade places each time you switch workspaces.
+- **Tabs to workspaces.** Send a browser, Finder or terminal tab to another workspace as its own
+  window.
+- **Floats and pins.** Small utilities float by default; pin a floating window on every workspace.
+- **Automatic updates.** The downloaded app checks hourly, downloads in the background, and
+  installs on Install & restart, after putting every window back.
+- **Safe by design.** No System Integrity Protection changes. Pausing or quitting restores every
+  window, and a crash recovers on the next launch.
+- **A CLI.** `fractile ctl` drives everything over a user-only local socket.
+
+## Install
 
 > [!WARNING]
-> Disable AeroSpace, yabai, Amethyst, and every other window manager before first opening Fractile
-> or installing it from source. Two managers can repeatedly move the same windows. Keep the parked
-> window state until Fractile has successfully paused or quit and restored every window.
+> Quit AeroSpace, yabai, Amethyst, Rectangle and every other window manager first. Two managers
+> would keep moving the same windows.
 
-Fractile currently:
+1. [Download Fractile.dmg](https://github.com/pmorris24/fractile/releases/latest/download/Fractile.dmg)
+   (macOS 14 or later, Apple silicon, notarized by Apple). Open it and drag Fractile to
+   Applications.
+2. Open Fractile and choose **Allow**, then turn Fractile on in **System Settings › Privacy &
+   Security › Accessibility**. If Stage Manager, macOS edge tiling or another window manager is
+   on, the setup lists it with **Turn off** or **Quit**.
+3. **Your workspaces** shows where your open windows would go. Drag apps to move them, then press
+   **Arrange & start**, or **Skip** to leave every window where it is.
+4. **Try it** teaches four shortcuts on a miniature desktop: `⌥2` and `⌥1` switch workspaces,
+   `⌥⇧Space` floats a window, and `⌥⇧F` turns Fullscreen Layout on and off.
 
-- starts automatic tiling when Accessibility permission and its global hotkeys are available;
-- provides ten default numbered workspaces plus opt-in named workspaces A-Z, with 1-4 on the main
-  display, 5-7 on the secondary display and 8-10 on the tertiary display by default (with two
-  displays, 8-10 share the secondary display);
-- assigns workspaces to `main`, `secondary`, `tertiary`, a display UUID, or an exact display name,
-  falling back to the main display when a preferred display disconnects;
-- persists active workspaces, nested split layouts, tile order and weights, and parked-window recovery
-  metadata across Fractile restarts, and remembers each application's window placements by bundle
-  identifier so reboots and startup recovery return windows to their workspaces;
-- journals window arrangements and model/screen disagreements locally, summarized by
-  `fractile doctor` and, with the `[labs] activity` switch on, in Settings (`Activity`);
-- shows a non-activating Workspace HUD capsule on each display on workspace switches,
-  cross-workspace moves, and layout toggles (`[settings] hud = true`): a row of that display's
-  workspaces, drawn as numbers and app icons by default or (`hud_style = "layouts"`) as their layouts with app
-  icons, with a marker that travels to the one you are on. It sits above the bottom edge by default
-  or below the top one (`hud_position = "top"`), follows quick switches without restarting, and
-  honors Reduce Motion. `workspace_order` sets the order the HUD, menu bar menu, and three-finger
-  swipes list workspaces in, such as the keyboard row `Q W E R T Y`;
-- can register its signed app bundle with macOS to launch automatically at login;
-- supports directional focus and movement across displays, drag-to-reorder/nest, mouse and keyboard
-  resizing, balancing, and a workspace-wide Fullscreen Layout;
-- sends a browser, Finder, or terminal tab to another workspace as its own window
-  (`fractile ctl move-tab 2`) through the app's own `Move Tab to New Window`;
-- keeps movable non-resizable and rule-floated windows with their logical workspace without tiling
-  or resizing them, floats small utilities such as Stickies and Calculator by default, and can pin
-  a floating window on every workspace (`action = "pin"` or `fractile ctl pin`);
-- exposes a local CLI over a user-only Unix socket.
+Nothing moves until you press **Arrange & start**. **Undo & restore** pauses tiling and puts every
+window back.
 
-Fractile uses Accessibility APIs to observe, focus, move, and resize eligible windows. It requires no
-SIP change. Read [Security and privacy](docs/security-and-privacy.md),
-[Compatibility](docs/compatibility.md), and [Limitations](docs/limitations.md) before trying it.
+### Build from source
 
-## Download
-
-Download the notarized [Fractile.dmg](https://github.com/pmorris24/fractile/releases/latest/download/Fractile.dmg)
-(macOS 14 or later, Apple silicon), open it and drag Fractile into Applications. First disable
-every other window manager. The downloaded app checks for updates hourly and installs them when you
-choose Install & restart, after restoring every window.
-
-## Install From Source
-
-Source builds require your own `Developer ID Application` signing identity.
-
-Requirements: macOS, Xcode command-line tools, Rust 1.100.0, and a Developer ID Application identity.
-
-From an existing repository checkout, first disable every other window manager, then run:
+Requirements: macOS, Xcode command-line tools, Rust 1.100.0, and your own `Developer ID
+Application` signing identity. Source builds don't update themselves.
 
 ```sh
 ./scripts/install-app.sh
 ```
 
-Set `FRACTILE_CODESIGN_IDENTITY` if auto-detection does not choose the desired identity. The script
-builds and signs `target/Fractile.app`, installs it at `/Applications/Fractile.app`, links the CLI to
-`~/.local/bin/fractile`, and opens the app.
+It builds and signs `target/Fractile.app` (set `FRACTILE_CODESIGN_IDENTITY` to pick the identity),
+installs it at `/Applications/Fractile.app`, links the CLI to `~/.local/bin/fractile`, and opens
+the app. Put `~/.local/bin` on your `PATH`.
 
-Ensure `~/.local/bin` is on `PATH`. For zsh:
-
-```sh
-printf '\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.zshrc"
-exec zsh
-```
-
-## First Open
-
-1. Disable every other window manager. For AeroSpace: `aerospace enable off`.
-2. Open Fractile: `open "/Applications/Fractile.app"`.
-3. On a fresh install, Fractile opens its four-step setup tour when Accessibility access is missing.
-   Choose `Allow` and grant Fractile access in **System Settings > Privacy & Security** (the
-   Accessibility list, named System & App Protection Override on macOS 27.3 and later). If Stage
-   Manager or macOS edge tiling is on, or another window manager is running, that step lists it
-   with `Turn off` or `Quit`.
-4. `Your workspaces` shows where the windows open now would go: browsers on workspace 1, editors
-   and terminals on 2, chat and mail on 3, documents on 4, media on 5, at most two tiles a workspace
-   on a laptop display, with small utilities left floating. Click or drag an app's icon to move it,
-   then press `Arrange & start`, or `Skip` to leave every window where it is.
-5. `Try it` is a miniature desktop that teaches four shortcuts, one prompt at a time: `⌥2` and
-   `⌥1` switch workspaces, `⌥⇧Space` floats a window and tiles it again, `⌥⇧F` turns
-   Fullscreen Layout on and off, and `⌥1` again brings the window behind forward. Only the
-   keyboard moves it, and while the setup window has the keyboard those presses move the miniature
-   and none of your windows. `Modifier` under the prompt
-   changes the modifier every shortcut holds, `Launch at login` is here too, and
-   `Undo & restore` pauses tiling and puts every window back where it was.
-6. Confirm operation with `fractile ctl status`.
-
-Automatic tiling starts with `Arrange & start`. A fresh install holds it until then, so granting
-Accessibility never rearranges your windows behind the setup window; `Skip`, or closing the tour
-once Accessibility is granted, leaves Fractile paused until you choose `Resume Tiling` or it next
-launches. The arrangement moves the windows that are open and writes no `route` rule. Small
-utilities such as Calculator and Stickies float by default with no rule; it saves a `float` rule
-only for another app you float on the board, and a `tile` rule for a utility you tile. Without
-Accessibility permission, the menu reports the permission error and tiling remains paused. While
-tiling, the menu lists each display's workspaces (the visible one checked, plus any holding windows,
-with their apps' icons); choosing one switches to it. The menu actions are `Setup Tour…` (while
-Accessibility is missing), `Pause Tiling` (or `Resume Tiling` while paused), `Workspace HUD`,
-`Launch at Login`, `Settings...` (`⌘,`), and `Quit Fractile` (`⌘Q`). Settings
-includes `General`, `Layout` (Dwindle or Columns new-window tiling, window gaps, screen-edge padding,
-and a single-window width for wide displays, over a live preview), `Rules`, `Workspaces`,
-`Shortcuts`, with `[labs] activity = true`, `Activity` (title-free arrangement diagnostics and
-process vitals), and `Labs` (a switch for each experimental feature, all off by default). If macOS
-requires approval, the login item action opens **System Settings > General > Login Items &
-Extensions**.
-
-## Everyday Use
+## Usage
 
 Core controls:
 
@@ -177,6 +142,23 @@ fractile ctl pause
 fractile ctl resume
 ```
 
+## Screenshots
+
+**Screens.** Every display in its real arrangement, its workspaces, and the apps and windows in
+each. Drag a workspace to another monitor, or an app or single window to another workspace.
+
+![Settings › Screens: three displays with their workspaces and the apps in each, plus floating apps](.github/readme/screens.png)
+
+**Workspace HUD.** Every workspace on each display and the apps in it, as numbers and icons or as
+their layouts.
+
+![The Workspace HUD: a capsule of workspaces with their app icons above a row of layout previews](.github/readme/hud.png)
+
+**Layout.** Dwindle or Columns, window gaps, and a single-window width for wide displays, over a
+live preview.
+
+![Settings › Layout: a live preview of the tiling, with layout, gap and wide-display settings](.github/readme/layout.png)
+
 ## Configure
 
 Fractile reads `~/Library/Application Support/Fractile/config.toml` at startup and reloads rule,
@@ -216,14 +198,14 @@ Follow [Recovery](docs/recovery.md) for stuck or crashed processes and safe unin
 
 ## Status
 
-Experimental, installed from source. Broad release readiness is not proven: minimum-OS runtime validation,
-clean-machine install/upgrade/recovery/uninstall qualification, wider architecture support, and a
-concise product demo remain outstanding.
+Early, at version 0.1. Fractile runs on Apple silicon Macs with macOS 14 or later. Read
+[Compatibility](docs/compatibility.md) and [Known limitations](docs/limitations.md) before relying
+on it.
 
 ## Contributing
 
 We don't take pull requests. [Open an issue](https://github.com/pmorris24/fractile/issues)
-describing the bug or idea, and our agents usually turn it around fast.
+describing the bug or idea.
 
 ## License
 
