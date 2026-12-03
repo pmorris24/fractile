@@ -218,9 +218,11 @@ Displays                                                    // ws.displays
 │   and a config edit that only changes the selector all keep the same workspace in front
 ├── A workspace that moves display with a reconnect brings its floats from the display it left
 ├── Deleting the last declaration of an unused named workspace makes it unavailable at once
-└── Display added or removed -> hidden windows re-parked against the new displays; visible owned
-    windows left with their center off every remaining display keep their slots and snap back onto
-    their workspace's display
+└── Display added, removed or moved -> hidden windows re-parked against the new displays; visible
+    owned windows left with their center off every remaining display keep their slots and snap back
+    onto their workspace's display. A display whose visible frame alone changes (its Dock or menu
+    bar strip) only re-parks the windows whose corner moved, and the re-parks an app already undid
+    keep counting toward giving up. Each change logs the displays before and after
 
 Workspace order ([settings] workspace_order)                // ws.order
 ├── The order the HUD row, the menu bar menu and three-finger swipes list a display's workspaces
@@ -499,6 +501,10 @@ on the same letter.
 - Unit (FakeBackend), `src/app/tests/parking.rs`: parking without minimizing, re-parking windows that
   drift back, honoring windows that keep un-parking (parking exemption, working tree), and keeping
   slots when Accessibility briefly cannot find a hidden window.
+- Unit (FakeBackend), `src/app/tests/tear_regressions.rs`:
+  `a_visible_frame_flap_on_another_display_keeps_a_parked_window_and_its_repark_count` and
+  `a_stuck_re_park_does_not_turn_a_visible_frame_flap_into_a_full_re_park`: a Dock strip change
+  on one display rewrites no parked window beside another and resets no re-park count.
 - Unit, `src/geometry.rs`: `parking_leaves_a_single_corner_pixel_on_screen`,
   `a_window_held_above_its_parking_corner_is_still_parked`,
   `a_window_held_up_by_its_title_bar_stays_off_a_shorter_neighbor`,

@@ -472,3 +472,98 @@ fn switching_away_parks_a_window_that_overflows_the_display_edge() {
         "hidden workspace's window shows {shown}px at {at:?}"
     );
 }
+
+/// Two displays whose visible frames carry real bounds. `strip` is a Dock-like
+/// strip taken off the left of the secondary display's visible frame.
+fn two_with_bounds(strip: i32) -> macos::DisplayOutputs {
+    let bounds: Vec<_> = outputs().frames().collect();
+    let mut displays = outputs().displays().to_vec();
+    displays[1].frame.x += strip;
+    displays[1].frame.width -= strip;
+    macos::DisplayOutputs::with_bounds(displays, bounds).unwrap()
+}
+
+/// A window parked beside the main display of `two_with_bounds(0)`, with a
+/// second window of its app still tiled.
+fn parked_beside_main() -> (WorkspaceRuntime<FakeBackend>, crate::PhysicalWindowId) {
+    let hidden = app_window(1, 10);
+    let working = app_window(1, 11);
+    let mut backend = FakeBackend {
+        focused: Some(hidden.clone()),
+        frontmost: Some(hidden.app.clone()),
+        observation: Some(observe(&[&hidden, &working])),
+        ..FakeBackend::default()
+    };
+    backend.frames.insert(hidden.clone(), frame(50));
+    backend.frames.insert(working.clone(), frame(500));
+    let mut runtime = runtime(backend);
+    bind(&mut runtime, WorkspaceId::ONE, &hidden);
+    bind(&mut runtime, WorkspaceId::ONE, &working);
+    let cancelled = AtomicBool::new(false);
+    runtime
+        .move_focused(WorkspaceId::new(2).unwrap(), two_with_bounds(0), &cancelled)
+        .unwrap();
+    runtime.backend.focused = Some(working);
+    runtime.backend.frontmost = None;
+    runtime.cycle(two_with_bounds(0), &cancelled).unwrap();
+    assert!(visible_px(runtime.backend.frames[&hidden], &two_with_bounds(0)) <= 1);
+    (runtime, hidden)
+}
+
+/// Another display's visible frame changing (its Dock strip) is not a display
+/// change for a window parked beside the main display: it is not written
+/// again, and the re-parks its app already undid still count toward giving up.
+#[test]
+fn a_visible_frame_flap_on_another_display_keeps_a_parked_window_and_its_repark_count() {
+    let (mut runtime, hidden) = parked_beside_main();
+    let cancelled = AtomicBool::new(false);
+    // The app pulls its hidden window back on screen once; Fractile re-parks it.
+    runtime.backend.frames.insert(hidden.clone(), frame(400));
+    runtime
+        .backend
+        .server_frames
+        .insert(hidden.clone(), frame(400));
+    runtime.backend.advance(Duration::from_secs(3));
+    runtime.cycle(two_with_bounds(0), &cancelled).unwrap();
+    let reparks = runtime.parked.reparks(&hidden);
+    assert!(reparks > 0, "the drift must have been re-parked");
+    runtime.backend.parked_writes.clear();
+
+    runtime.cycle(two_with_bounds(2), &cancelled).unwrap();
+    runtime.cycle(two_with_bounds(0), &cancelled).unwrap();
+
+    assert!(runtime.backend.parked_writes.is_empty());
+    assert!(!runtime.parked.awaits_display(&hidden));
+    assert_eq!(runtime.parked.reparks(&hidden), reparks);
+}
+
+/// A parked window whose re-park keeps failing must not make a visible-frame
+/// flap rewrite every other parked window.
+#[test]
+fn a_stuck_re_park_does_not_turn_a_visible_frame_flap_into_a_full_re_park() {
+    let (mut runtime, hidden) = parked_beside_main();
+    let cancelled = AtomicBool::new(false);
+    let stuck = app_window(2, 20);
+    let narrow = crate::Rect {
+        width: 320,
+        ..frame(450)
+    };
+    runtime.backend.frames.insert(stuck.clone(), narrow);
+    runtime.backend.server_frames.insert(stuck.clone(), narrow);
+    bind(&mut runtime, WorkspaceId::new(2).unwrap(), &stuck);
+    runtime.parked.insert(stuck.clone(), narrow, None);
+    // Every write of the stuck window is refused, so it stays due a re-park.
+    runtime.backend.refuses_position = Some(|target| target.width == 320);
+    runtime.backend.advance(Duration::from_secs(3));
+    runtime.cycle(two_with_bounds(2), &cancelled).unwrap();
+    assert!(runtime.parked.awaits_display(&stuck));
+    runtime.backend.parked_writes.clear();
+
+    runtime.cycle(two_with_bounds(0), &cancelled).unwrap();
+
+    assert!(
+        !runtime.backend.parked_writes.contains(&hidden),
+        "writes: {:?}",
+        runtime.backend.parked_writes
+    );
+}
