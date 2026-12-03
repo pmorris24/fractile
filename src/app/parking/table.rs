@@ -319,8 +319,7 @@ impl ParkTable {
     /// The displays changed: every parked window is due a re-park against them, and earlier
     /// undone re-parks no longer count. Returns whether one was already due.
     pub(in crate::app) fn displays_changed(&mut self) -> bool {
-        let already_due = self.awaiting_display().next().is_some();
-        self.topology += 1;
+        let already_due = self.visible_area_changed();
         for record in self.records.values_mut() {
             if let ParkPhase::Resting { reparks } | ParkPhase::Settling { reparks, .. } =
                 &mut record.phase
@@ -328,6 +327,16 @@ impl ParkTable {
                 *reparks = 0;
             }
         }
+        already_due
+    }
+
+    /// Only a display's visible area changed (its Dock or menu bar strip): every parked
+    /// window is due a re-park in case its corner moved, but the same displays are still
+    /// fighting the same apps, so undone re-parks keep counting. Returns whether one was
+    /// already due.
+    pub(in crate::app) fn visible_area_changed(&mut self) -> bool {
+        let already_due = self.awaiting_display().next().is_some();
+        self.topology += 1;
         already_due
     }
 

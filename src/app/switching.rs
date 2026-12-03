@@ -8,6 +8,9 @@ const REVEAL_SETTLE_LIMIT: Duration = Duration::from_millis(300);
 const REVEAL_POLL_INTERVAL: Duration = Duration::from_millis(3);
 /// How long a pending reveal waits before the restore write is re-issued.
 const REVEAL_REWRITE_INTERVAL: Duration = Duration::from_millis(100);
+/// A single window write that takes this long is logged with its app: switch
+/// latency is usually one slow app, not every window.
+const SLOW_WRITE: Duration = Duration::from_millis(100);
 
 use super::commands::{CommandOrigin, WorkspaceFocusOutcome};
 
@@ -18,6 +21,18 @@ mod steps;
 pub(super) use repeat::RepeatSwitch;
 
 impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
+    /// Log a restore or park write that took at least [`SLOW_WRITE`], with its app.
+    fn note_slow_write(&self, what: &str, window: &crate::PhysicalWindowId, started: Instant) {
+        let elapsed = self.backend.now().saturating_duration_since(started);
+        if elapsed >= SLOW_WRITE {
+            log_event!(
+                "slow {what} write: {}ms for {window:?} ({})",
+                elapsed.as_millis(),
+                self.bundle_id(&window.app).unwrap_or("unknown bundle")
+            );
+        }
+    }
+
     /// A switch called directly, as unit tests do.
     #[cfg(test)]
     pub(super) fn switch(
@@ -157,7 +172,10 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
                 continue;
             }
             restored.push(window.clone());
-            match self.restore_window(window) {
+            let write_started = self.backend.now();
+            let outcome = self.restore_window(window);
+            self.note_slow_write("restore", window, write_started);
+            match outcome {
                 macos::ApplyOutcome::Applied => {}
                 macos::ApplyOutcome::Gone => {
                     self.forget_window(workspace, window);
@@ -182,6 +200,7 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
                 }
             }
         }
+        let restored_at = self.backend.now();
         if !self.wait_for_reveal(&incoming, cancelled) {
             self.rollback_switch(Vec::new(), &restored, &incoming_originals, output, &outputs);
             if cancelled.load(Ordering::Acquire) {
@@ -191,6 +210,7 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
                 "Workspace {workspace} stayed inactive because its windows did not finish restoring"
             ));
         }
+        let revealed_at = self.backend.now();
         let layout = self.layout_workspace(workspace, output, cancelled);
         if cancelled.load(Ordering::Acquire) {
             log_event!("switch cancelled while laying out incoming windows");
@@ -205,6 +225,7 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
                 workspace
             ));
         }
+        let laid_out_at = self.backend.now();
         let mut parked_outgoing = Vec::new();
         for window in &outgoing {
             if cancelled.load(Ordering::Acquire) {
@@ -218,7 +239,10 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
                 );
                 return Err("workspace switch cancelled".into());
             }
-            match self.park_window(window, output, &outputs) {
+            let write_started = self.backend.now();
+            let outcome = self.park_window(window, output, &outputs);
+            self.note_slow_write("park", window, write_started);
+            match outcome {
                 macos::ApplyOutcome::Applied => parked_outgoing.push(window.clone()),
                 macos::ApplyOutcome::Gone => {
                     self.forget_window(previous, window);
@@ -243,6 +267,7 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
                 }
             }
         }
+        let parked_at = self.backend.now();
         let focus_already_in_workspace = reported_focused_before
             .as_ref()
             .is_some_and(|window| self.workspaces.workspace_of_any(window) == Some(workspace))
@@ -268,13 +293,17 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
             self.follow_pointer_for_workspace(origin, workspace, output, outcome, &outputs);
         }
         self.persist_workspace_state_if_changed()?;
+        let done_at = self.backend.now();
+        let ms = |from: Instant, to: Instant| to.saturating_duration_since(from).as_millis();
         log_event!(
-            "switch complete: workspace {} in {}ms",
+            "switch complete: workspace {} in {}ms (restore {} reveal {} layout {} park {} focus {})",
             workspace,
-            self.backend
-                .now()
-                .saturating_duration_since(switch_started)
-                .as_millis()
+            ms(switch_started, done_at),
+            ms(switch_started, restored_at),
+            ms(restored_at, revealed_at),
+            ms(revealed_at, laid_out_at),
+            ms(laid_out_at, parked_at),
+            ms(parked_at, done_at)
         );
         let mut status = self.status(layout.failed, &outputs);
         status.hud = Some(self.hud_for(workspace, UiHudKind::Workspace, Some(previous), &outputs));

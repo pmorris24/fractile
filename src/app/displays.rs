@@ -63,29 +63,51 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
     /// Record the current displays. When they differ from the last ones, every
     /// parked window is due a re-park against them.
     pub(super) fn note_outputs(&mut self, outputs: &macos::DisplayOutputs) {
-        if self
-            .displays
-            .known
-            .as_ref()
-            .is_some_and(|known| !known.frames().eq(outputs.frames()))
+        if let Some(known) = self.displays.known.as_ref()
+            && !known.frames().eq(outputs.frames())
         {
-            log_event!("displays changed: re-parking hidden windows");
-            // An empty workspace chosen on another display stood for focus on
-            // that arrangement only; after a display change the reported focus
-            // decides again.
-            self.focus.set_empty_choice(None);
-            // A window still due a re-park never reached its corner for the last
-            // displays, so they are no baseline: every window is written again.
-            self.displays.previous = if self.parked.displays_changed() {
-                None
+            // A display added, removed or moved changes the arrangement; a visible
+            // frame alone changing is a Dock or menu bar strip on the same displays.
+            let arrangement_changed = known.screens() != outputs.screens()
+                || !known
+                    .displays()
+                    .iter()
+                    .map(|display| &display.id)
+                    .eq(outputs.displays().iter().map(|display| &display.id));
+            log_event!(
+                "displays changed ({}): re-parking hidden windows; before {:?} after {:?}",
+                if arrangement_changed {
+                    "arrangement"
+                } else {
+                    "visible area only"
+                },
+                describe_displays(known),
+                describe_displays(outputs)
+            );
+            if arrangement_changed {
+                // An empty workspace chosen on another display stood for focus on
+                // that arrangement only; after a display change the reported focus
+                // decides again.
+                self.focus.set_empty_choice(None);
+                // A window still due a re-park never reached its corner for the last
+                // displays, so they are no baseline: every window is written again.
+                self.displays.previous = if self.parked.displays_changed() {
+                    None
+                } else {
+                    self.displays.known.clone()
+                };
+                // macOS moves windows off a removed display, and Fractile parks and
+                // restores them: a frame read back against a target applied before
+                // the change says nothing about what the app accepts, so it must
+                // not freeze the tile as refused.
+                self.applied.iter_mut().for_each(HashMap::clear);
             } else {
-                self.displays.known.clone()
-            };
-            // macOS moves windows off a removed display, and Fractile parks and
-            // restores them: a frame read back against a target applied before
-            // the change says nothing about what the app accepts, so it must
-            // not freeze the tile as refused.
-            self.applied.iter_mut().for_each(HashMap::clear);
+                // The corners did not move for most windows; the last displays stay
+                // the baseline that tells which did, and a window still due keeps
+                // its own retry without dragging every other window into it.
+                self.parked.visible_area_changed();
+                self.displays.previous = self.displays.known.clone();
+            }
             if let Some(before) = self.displays.known.clone() {
                 self.carry_floats_with_workspaces(&before, outputs);
             }
@@ -409,4 +431,14 @@ fn clamp_into_output(frame: crate::Rect, output: crate::Rect) -> crate::Rect {
             .clamp(output.y, output.y + (output.height - frame.height).max(0)),
         ..frame
     }
+}
+
+/// Each display's id, visible frame and full bounds, for the log.
+fn describe_displays(outputs: &macos::DisplayOutputs) -> Vec<(String, crate::Rect, crate::Rect)> {
+    outputs
+        .displays()
+        .iter()
+        .zip(outputs.screens())
+        .map(|(display, bounds)| (display.id.clone(), display.frame, bounds))
+        .collect()
 }
