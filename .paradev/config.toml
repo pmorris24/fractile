@@ -1,0 +1,10 @@
+# Paradev workspaces: https://docs.paradev.com/setup-teardown-scripts
+
+[setup]
+run = ["./.paradev/setup.sh"]
+
+# scripts/dev installs the bundle to /Applications, which every workspace shares:
+# run it in one workspace at a time.
+[terminals.dev]
+run = "scripts/dev"
+default = true
