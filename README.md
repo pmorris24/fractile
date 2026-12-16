@@ -41,7 +41,7 @@ unplugging your monitors.
 - **Live Dock icon.** The icon's windows trade places each time you switch workspaces.
 - **Tabs to workspaces.** Send a browser, Finder or terminal tab to another workspace as its own
   window.
-- **Floats and pins.** Small utilities float by default; pin a floating window on every workspace.
+- **Floats and pins.** Small utilities and Playwright/Puppeteer test browsers float by default; pin a floating window on every workspace.
 - **Automatic updates.** The downloaded app checks hourly, downloads in the background, and
   installs on Install & restart, after putting every window back.
 - **Safe by design.** No System Integrity Protection changes. Pausing or quitting restores every

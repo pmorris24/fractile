@@ -33,6 +33,10 @@ pub const FLOATING_BUNDLES: &[&str] = &[
     "pl.maketheweb.cleanshotx",
     "anomaly.hex",
     "com.kitlangton.hex2",
+    // Browsers that Playwright and Puppeteer drive: their windows open, resize and close under
+    // the test's control, and tiling them reflows the user's own windows.
+    "com.google.chrome.for.testing",
+    "org.webkit.Playwright",
 ];
 
 /// Whether `bundle_id` floats by default. Bundle identifiers compare case-insensitively, as
@@ -85,6 +89,11 @@ mod tests {
             WindowDisposition::Managed
         );
         assert_eq!(disposition(""), WindowDisposition::Managed);
+        assert_eq!(
+            disposition("com.google.chrome.for.testing"),
+            WindowDisposition::Floating
+        );
+        assert_eq!(disposition("com.google.Chrome"), WindowDisposition::Managed);
     }
 
     #[test]
